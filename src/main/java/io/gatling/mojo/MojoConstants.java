@@ -22,6 +22,7 @@ public final class MojoConstants {
 
   // Recorder constants
   static final String RECORDER_MAIN_CLASS = "io.gatling.recorder.GatlingRecorder";
+  static final String BROWSER_RECORDER_MAIN_CLASS = "io.gatling.browser.recorder.BrowserRecorder";
 
   // Gatling constants
   static final String GATLING_MAIN_CLASS = "io.gatling.app.Gatling";

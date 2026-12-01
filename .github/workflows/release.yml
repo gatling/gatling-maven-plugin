@@ -40,4 +40,4 @@ jobs:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.SONATYPE_PGP_PASSPHRASE }}
           STAGING_REPOSITORY: ${{ vars.MAVEN_STAGING_REPOSITORY }}
         run: |
-          mvn --batch-mode deploy -Dgpg.passphrase="${MAVEN_GPG_PASSPHRASE}" -PRelease -DaltReleaseDeploymentRepository="${STAGING_REPOSITORY}"
+          mvn --batch-mode deploy -PRelease -DaltReleaseDeploymentRepository="${STAGING_REPOSITORY}"

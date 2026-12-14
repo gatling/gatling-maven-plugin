@@ -87,6 +87,11 @@ public abstract class AbstractGatlingMojo extends AbstractMojo {
       }
 
       @Override
+      public void warn(String message) {
+        getLog().warn(message);
+      }
+
+      @Override
       public void error(String message) {
         getLog().error(message);
       }

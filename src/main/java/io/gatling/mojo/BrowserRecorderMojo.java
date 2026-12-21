@@ -22,8 +22,6 @@ import io.gatling.plugin.GatlingConstants;
 import io.gatling.plugin.util.Fork;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -31,10 +29,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.jar.JarFile;
-import java.util.stream.Collectors;
-import org.apache.maven.model.Resource;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugins.annotations.Execute;
+import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
@@ -43,7 +41,13 @@ import org.apache.maven.toolchain.Toolchain;
 /**
  * Mojo to run the gatling-browser recorder, which records a flow in a browser and generates a
  * Gatling simulation. The project must have gatling-browser as a test dependency.
+ *
+ * <p>It runs the build up to {@code process-test-resources} first, so the recorder reads the
+ * project's test resources (its {@code logback-test.xml}) from {@code target/test-classes}, like
+ * {@code gatling:test}. Test sources aren't compiled: the recorder doesn't need them, and they may
+ * not compile while a recording is being redone.
  */
+@Execute(phase = LifecyclePhase.PROCESS_TEST_RESOURCES)
 @Mojo(name = "browser-recorder", requiresDependencyResolution = ResolutionScope.TEST)
 public final class BrowserRecorderMojo extends AbstractGatlingMojo {
 
@@ -77,10 +81,7 @@ public final class BrowserRecorderMojo extends AbstractGatlingMojo {
     List<String> classpath;
     List<String> recorderArgs;
     try {
-      // The test resource source directories come first: the project's logback-test.xml then
-      // applies without a process-test-resources phase.
-      classpath = new ArrayList<>(testResourcesDirectories());
-      classpath.addAll(buildTestClasspath());
+      classpath = buildTestClasspath();
       recorderArgs =
           recorderArgs(
               mavenProject.getBasedir().getCanonicalPath(),
@@ -160,15 +161,6 @@ public final class BrowserRecorderMojo extends AbstractGatlingMojo {
     } catch (Exception e) {
       // Timeout or interruption: let Maven exit.
     }
-  }
-
-  private List<String> testResourcesDirectories() {
-    return mavenProject.getTestResources().stream()
-        .map(Resource::getDirectory)
-        .map(Path::of)
-        .filter(Files::isDirectory)
-        .map(Path::toString)
-        .collect(Collectors.toList());
   }
 
   static List<String> recorderArgs(
